@@ -1,17 +1,20 @@
 using UnityEngine;
+
 public class DeliveryZone : MonoBehaviour
 {
-    private int score; // points delivered so far
+    // the Round keeps the score now
+    [SerializeField] private Round round;
+
     void OnTriggerEnter(Collider other)
     {
         // Who? the courier, carrying cargo
         PlayerCarry carry = other.GetComponent<PlayerCarry>();
         if (carry == null) return;
         if (!carry.IsCarrying()) return;
-        // Act: take the cargo, add its points, remove it
+
+        // Act: take the cargo, pay its points, remove it
         Cargo cargo = carry.HandOver();
-        score += cargo.Points();
-        Debug.Log("Delivered! +" + cargo.Points() + " Score: " + score);
+        round.AddPoints(cargo.Points());
         Destroy(cargo.gameObject);
     }
 }
