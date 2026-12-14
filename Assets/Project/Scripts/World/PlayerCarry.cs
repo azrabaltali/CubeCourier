@@ -3,15 +3,18 @@ using UnityEngine;
 public class PlayerCarry : MonoBehaviour
 {
     [SerializeField] private Transform carryPoint;
-    private Cargo carried; // null = hands empty
+    [SerializeField] private AudioClip pickupSound;   // new
 
-    private Rigidbody rb; // the courier's body
-    private float baseMass; // its mass with empty hands
+    private Cargo carried;        // null = hands empty
+    private Rigidbody rb;         // the courier's body
+    private float baseMass;       // its mass with empty hands
+    private AudioSource voice;    // new: plays the courier's sounds
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         baseMass = rb.mass;
+        voice = GetComponent<AudioSource>();
     }
 
     public bool IsCarrying()
@@ -23,14 +26,14 @@ public class PlayerCarry : MonoBehaviour
     void OnTriggerEnter(Collider other)
     {
         Cargo cargo = other.GetComponent<Cargo>();
-        if (cargo == null) return; // not cargo
-        if (IsCarrying()) return; // hands full
-        if (!cargo.CanBePickedUp()) return; // just dropped
+        if (cargo == null) return;               // not cargo
+        if (IsCarrying()) return;                // hands full
+        if (!cargo.CanBePickedUp()) return;      // just dropped
 
         carried = cargo;
         cargo.PickUp(carryPoint);
-
-        rb.mass = baseMass + cargo.Weight(); // heavier courier
+        rb.mass = baseMass + cargo.Weight();     // heavier courier
+        voice.PlayOneShot(pickupSound);          // new: a short blip
     }
 
     // the hazards and the E key call this
@@ -40,15 +43,15 @@ public class PlayerCarry : MonoBehaviour
 
         carried.Drop();
         carried = null;
-        rb.mass = baseMass; // light again
+        rb.mass = baseMass;    // light again
     }
 
     // the green zone calls this
     public Cargo HandOver()
     {
         Cargo cargo = carried;
-        carried = null; // hands empty again
-        rb.mass = baseMass; // light again
+        carried = null;        // hands empty again
+        rb.mass = baseMass;    // light again
         return cargo;
     }
 }
